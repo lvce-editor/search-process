@@ -19,6 +19,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'quickpick.accessibility'
 
+// The speech checks above require manual screen-reader testing.
 export const skip = 1
 
 export const test: Test = async ({ expect, Locator, QuickPick }) => {

@@ -1,3 +1,4 @@
+import type { RipGrepMatchData } from '../RipGrepOutput/RipGrepOutput.ts'
 import type { TextSearchResult } from '../TextSearchResult/TextSearchResult.ts'
 import * as GetStringIndexFromByteOffset from '../GetStringIndexFromByteOffset/GetStringIndexFromByteOffset.ts'
 import * as ParseRipGrepLines from '../ParseRipGrepLines/ParseRipGrepLines.ts'
@@ -31,8 +32,7 @@ const getPreviewStart = (text: string, matchStart: number, charsBefore: number):
 }
 
 export const toTextSearchResult = (
-  parsedLine: any,
-  remaining: any,
+  parsedLine: Readonly<{ data: RipGrepMatchData }>,
   charsBefore: number,
   charsAfter: number,
 ): readonly TextSearchResult[] => {

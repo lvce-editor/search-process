@@ -54,7 +54,6 @@ export const searchFile = async ({
       Logger.info(`[search-process] ripgrep could not be found at "${RipGrepPath.ripGrepPath}"`)
       return Character.EmptyString
     }
-    // @ts-ignore
     if (error && error.stderr === Character.EmptyString) {
       return Character.EmptyString
     }

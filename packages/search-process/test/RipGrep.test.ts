@@ -37,8 +37,7 @@ test('spawn - success', () => {
     stderr: new Readable({ read(): void {} }),
     stdout: new Readable({ read(): void {} }),
   }
-  // @ts-ignore
-  NodeChildProcess.spawn.mockReturnValue(mockChildProcess)
+  jest.mocked(NodeChildProcess.spawn).mockReturnValue(mockChildProcess as unknown as ReturnType<typeof NodeChildProcess.spawn>)
 
   const result = RipGrep.spawn(['-i', 'test'], { cwd: '/test' })
 
@@ -53,8 +52,7 @@ test('spawn - success', () => {
 
 test('spawn - error', () => {
   const error = new Error('spawn error')
-  // @ts-ignore
-  NodeChildProcess.spawn.mockImplementation(() => {
+  jest.mocked(NodeChildProcess.spawn).mockImplementation(() => {
     throw error
   })
 
@@ -63,8 +61,7 @@ test('spawn - error', () => {
 
 test('exec', async () => {
   const mockResult = { stderr: '', stdout: 'test output' }
-  // @ts-ignore
-  ExecRipGrep.execRipGrep.mockResolvedValue(mockResult)
+  jest.mocked(ExecRipGrep.execRipGrep).mockResolvedValue(mockResult)
 
   const result = await RipGrep.exec(['-i', 'test'], { cwd: '/test' })
 

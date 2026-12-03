@@ -1,6 +1,7 @@
+import type { RipGrepLineData } from '../RipGrepOutput/RipGrepOutput.ts'
 import * as EncodingType from '../EncodingType/EncodingType.ts'
 
-export const parseRipGrepLines = (parsedLineData: any): any => {
+export const parseRipGrepLines = (parsedLineData: Pick<RipGrepLineData, 'lines'>): string => {
   if (parsedLineData.lines.text) {
     return parsedLineData.lines.text
   }

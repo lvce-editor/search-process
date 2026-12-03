@@ -18,8 +18,7 @@ const ExecRipGrep = await import('../src/parts/ExecRipGrep/ExecRipGrep.ts')
 const Exec = await import('../src/parts/Exec/Exec.ts')
 
 test('execRipGrep - success', async () => {
-  // @ts-ignore
-  Exec.exec.mockImplementation(() => {
+  jest.mocked(Exec.exec).mockImplementation(async () => {
     return {
       stderr: '',
       stdout: 'test output',
@@ -34,22 +33,16 @@ test('execRipGrep - success', async () => {
 })
 
 test('execRipGrep - error - ripgrep not found', async () => {
-  // @ts-ignore
-  Exec.exec.mockImplementation(() => {
-    const error = new Error('spawn /test/rg ENOENT')
-    // @ts-ignore
-    error.code = 'ENOENT'
+  jest.mocked(Exec.exec).mockImplementation(() => {
+    const error = Object.assign(new Error('spawn /test/rg ENOENT'), { code: 'ENOENT' })
     throw error
   })
   await expect(ExecRipGrep.execRipGrep(['-i', 'test'], { cwd: '/test' })).rejects.toThrow(new Error('spawn /test/rg ENOENT'))
 })
 
 test('execRipGrep - error - other error', async () => {
-  // @ts-ignore
-  Exec.exec.mockImplementation(() => {
-    const error = new Error('other error')
-    // @ts-ignore
-    error.code = 'OTHER_ERROR'
+  jest.mocked(Exec.exec).mockImplementation(() => {
+    const error = Object.assign(new Error('other error'), { code: 'OTHER_ERROR' })
     throw error
   })
   await expect(ExecRipGrep.execRipGrep(['-i', 'test'], { cwd: '/test' })).rejects.toThrow(new Error('other error'))

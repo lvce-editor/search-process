@@ -2,6 +2,7 @@ import type { Readable } from 'node:stream'
 import type { IncremetalStdoutResult as IncrementalStdoutResult } from '../IncrementalStdoutResult/IncrementalStdoutResult.ts'
 import type { IncrementalTextSearchResult } from '../IncrementalTextSearchResult/IncrementalTextSearchResult.ts'
 import type { PullSearch } from '../PullSearch/PullSearch.ts'
+import type { RipGrepOutput, RipGrepStats } from '../RipGrepOutput/RipGrepOutput.ts'
 import * as EncodingType from '../EncodingType/EncodingType.ts'
 import * as GetNewLineIndex from '../GetNewLineIndex/GetNewLineIndex.ts'
 import { processData } from '../ProcessData/ProcessData.ts'
@@ -22,7 +23,7 @@ export const collectStdoutPull = async (
 ): Promise<IncrementalStdoutResult> => {
   let allSearchResults: IncrementalTextSearchResult[] = []
   let buffer = ''
-  let stats = {}
+  let stats: RipGrepStats = {}
   let limitHit = false
   let done = false
   let hasUnfetchedResults = false
@@ -59,7 +60,7 @@ export const collectStdoutPull = async (
   stdout.setEncoding(EncodingType.Utf8)
 
   const handleLine = (line: string): void => {
-    const parsedLine = JSON.parse(line)
+    const parsedLine = JSON.parse(line) as RipGrepOutput
     const { data, type } = parsedLine
     switch (type) {
       case RipGrepParsedLineType.Begin:
@@ -77,8 +78,7 @@ export const collectStdoutPull = async (
         maybeNotifyResultsFound()
         break
       case RipGrepParsedLineType.Match:
-        const remaining = maxSearchResults - numberOfResults
-        const matches = ToTextSearchResult.toTextSearchResult(parsedLine, remaining, charsBefore, charsAfter)
+        const matches = ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)
         numberOfResults += matches.length
         if (matches.length > 0) {
           allSearchResults.push(...matches)
@@ -93,7 +93,7 @@ export const collectStdoutPull = async (
     }
   }
 
-  const handleData = (chunk: any): void => {
+  const handleData = (chunk: string): void => {
     let newLineIndex = GetNewLineIndex.getNewLineIndex(chunk)
     const dataString = buffer + chunk
     if (newLineIndex === -1) {
@@ -110,10 +110,13 @@ export const collectStdoutPull = async (
     }
     buffer = dataString.slice(previousIndex)
 
-    if (numberOfResults > maxSearchResults) {
-      limitHit = true
-      kill()
+    const overLimit = numberOfResults > maxSearchResults
+    if (!overLimit) {
+      return
     }
+
+    limitHit = true
+    kill()
   }
 
   await processData(stdout, handleData)

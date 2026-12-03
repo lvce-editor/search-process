@@ -1,4 +1,5 @@
 import type { Readable } from 'node:stream'
+import type { RipGrepOutput, RipGrepStats } from '../RipGrepOutput/RipGrepOutput.ts'
 import type { StdoutResult } from '../StdoutResult/StdoutResult.ts'
 import type { TextSearchResult } from '../TextSearchResult/TextSearchResult.ts'
 import * as EncodingType from '../EncodingType/EncodingType.ts'
@@ -29,14 +30,14 @@ export const collectStdout = async (
 ): Promise<StdoutResult> => {
   const allSearchResults: Record<string, TextSearchResult[]> = Object.create(null)
   let buffer = ''
-  let stats = {}
+  let stats: RipGrepStats = {}
   let limitHit = false
   let numberOfResults = 0
 
   stdout.setEncoding(EncodingType.Utf8)
 
   const handleLine = (line: string): void => {
-    const parsedLine = JSON.parse(line)
+    const parsedLine = JSON.parse(line) as RipGrepOutput
     const { data, type } = parsedLine
     switch (type) {
       case RipGrepParsedLineType.Begin:
@@ -54,8 +55,7 @@ export const collectStdout = async (
         allSearchResults[data.path.text].push(ToTextSearchContext.toTextSearchContext(parsedLine))
         break
       case RipGrepParsedLineType.Match:
-        const remaining = maxSearchResults - numberOfResults
-        const matches = ToTextSearchResult.toTextSearchResult(parsedLine, remaining, charsBefore, charsAfter)
+        const matches = ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)
         numberOfResults += matches.length
         allSearchResults[data.path.text].push(...matches)
         break
@@ -67,7 +67,7 @@ export const collectStdout = async (
     }
   }
 
-  const handleData = (chunk: any): void => {
+  const handleData = (chunk: string): void => {
     let newLineIndex = GetNewLineIndex.getNewLineIndex(chunk)
     const dataString = buffer + chunk
     if (newLineIndex === -1) {
@@ -84,10 +84,13 @@ export const collectStdout = async (
     }
     buffer = dataString.slice(previousIndex)
 
-    if (numberOfResults > maxSearchResults) {
-      limitHit = true
-      kill()
+    const overLimit = numberOfResults > maxSearchResults
+    if (!overLimit) {
+      return
     }
+
+    limitHit = true
+    kill()
   }
   await processData(stdout, handleData)
   const results = Object.values(allSearchResults).flat()

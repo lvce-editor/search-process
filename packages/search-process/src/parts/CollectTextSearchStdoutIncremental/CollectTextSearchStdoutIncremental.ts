@@ -2,6 +2,7 @@ import type { Readable } from 'node:stream'
 import type { IncrementalSearch } from '../IncrementalSearch/IncrementalSearch.ts'
 import type { IncremetalStdoutResult as IncrementalStdoutResult } from '../IncrementalStdoutResult/IncrementalStdoutResult.ts'
 import type { IncrementalTextSearchResult } from '../IncrementalTextSearchResult/IncrementalTextSearchResult.ts'
+import type { RipGrepOutput, RipGrepStats } from '../RipGrepOutput/RipGrepOutput.ts'
 import * as EncodingType from '../EncodingType/EncodingType.ts'
 import * as GetNewLineIndex from '../GetNewLineIndex/GetNewLineIndex.ts'
 import * as IncrementalSearchState from '../IncrementalSearchState/IncrementalSearchState.ts'
@@ -21,7 +22,7 @@ export const collectStdoutIncremental = async (
 ): Promise<IncrementalStdoutResult> => {
   const allSearchResults: Record<string, IncrementalTextSearchResult[]> = Object.create(null)
   let buffer = ''
-  let stats = {}
+  let stats: RipGrepStats = {}
   let limitHit = false
   let numberOfResults = 0
 
@@ -41,7 +42,7 @@ export const collectStdoutIncremental = async (
   stdout.setEncoding(EncodingType.Utf8)
 
   const handleLine = (line: string): void => {
-    const parsedLine = JSON.parse(line)
+    const parsedLine = JSON.parse(line) as RipGrepOutput
     const { data, type } = parsedLine
     switch (type) {
       case RipGrepParsedLineType.Begin:
@@ -59,8 +60,7 @@ export const collectStdoutIncremental = async (
         allSearchResults[data.path.text].push(ToTextSearchContext.toTextSearchContext(parsedLine))
         break
       case RipGrepParsedLineType.Match:
-        const remaining = maxSearchResults - numberOfResults
-        const matches = ToTextSearchResult.toTextSearchResult(parsedLine, remaining, charsBefore, charsAfter)
+        const matches = ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)
         numberOfResults += matches.length
         allSearchResults[data.path.text].push(...matches)
         break
@@ -72,7 +72,7 @@ export const collectStdoutIncremental = async (
     }
   }
 
-  const handleData = (chunk: any): void => {
+  const handleData = (chunk: string): void => {
     let newLineIndex = GetNewLineIndex.getNewLineIndex(chunk)
     const dataString = buffer + chunk
     if (newLineIndex === -1) {
@@ -89,10 +89,13 @@ export const collectStdoutIncremental = async (
     }
     buffer = dataString.slice(previousIndex)
 
-    if (numberOfResults > maxSearchResults) {
-      limitHit = true
-      kill()
+    const overLimit = numberOfResults > maxSearchResults
+    if (!overLimit) {
+      return
     }
+
+    limitHit = true
+    kill()
   }
 
   await processData(stdout, handleData)

@@ -1,3 +1,3 @@
 export interface HandleData {
-  (chunk: any): void
+  (chunk: string): void
 }

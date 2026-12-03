@@ -2,9 +2,10 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'quickpick.select-file'
 
+// The scenario requires the Quick Pick file picker and editor integration.
 export const skip = 1
 
-export const test: Test = async ({ expect, FileSystem, Locator, Main, QuickPick, SideBar, Workspace }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, QuickPick, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/a.txt`, 'abc')
@@ -16,6 +17,6 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, QuickPick,
   await QuickPick.selectItem('a.txt')
 
   // assert
-
-  // TODO
+  const selectedTab = Locator('.MainTabSelected')
+  await expect(selectedTab).toHaveText('a.txt')
 }
