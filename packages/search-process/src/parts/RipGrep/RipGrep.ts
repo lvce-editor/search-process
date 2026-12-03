@@ -4,7 +4,7 @@ import * as RipGrepPath from '../ActualRipGrepPath/ActualRipGrepPath.ts'
 import * as ExecRipGrep from '../ExecRipGrep/ExecRipGrep.ts'
 import { VError } from '../VError/VError.ts'
 
-export const spawn = (args: readonly string[], options: any): BaseChildProcess => {
+export const spawn = (args: readonly string[], options: Readonly<NodeChildProcess.SpawnOptions>): BaseChildProcess => {
   try {
     const childProcess: NodeChildProcess.ChildProcess = NodeChildProcess.spawn(RipGrepPath.ripGrepPath, args, options)
     if (!childProcess.stdout || !childProcess.stderr) {

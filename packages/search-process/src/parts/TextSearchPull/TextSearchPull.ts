@@ -11,7 +11,7 @@ import { TextSearchError } from '../TextSearchError/TextSearchError.ts'
 import * as WaitForProcessToExit from '../WaitForProcessToExit/WaitForProcessToExit.ts'
 
 export const textSearchPull = async (
-  rpc: Rpc,
+  rpc: Pick<Rpc, 'send'>,
   {
     charsAfter,
     charsBefore,
@@ -27,12 +27,7 @@ export const textSearchPull = async (
     cwd: ensurePath(searchDir),
   })
   const notifyResultsFound = (): void => {
-    // @ts-ignore
-    rpc.send({
-      jsonrpc: '2.0',
-      method: 'TextSearch.handlePullResultsFound',
-      params: [uid, searchId],
-    })
+    rpc.send('TextSearch.handlePullResultsFound', uid, searchId)
   }
   const pipeLinePromise = CollectTextSearchStdoutPull.collectStdoutPull(
     searchId,

@@ -1,14 +1,13 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
 import { createHash } from 'node:crypto'
+import type { ExecResult } from '../src/parts/ExecRipGrepResult/ExecRipGrepResult.ts'
 import * as ErrorCodes from '../src/parts/ErrorCodes/ErrorCodes.ts'
 
 afterEach(() => {
   jest.resetAllMocks()
 })
 
-const exec = jest.fn(() => {
-  throw new Error('not implemented')
-})
+const exec = jest.fn<() => Promise<ExecResult>>()
 
 jest.unstable_mockModule('../src/parts/RipGrep/RipGrep.ts', () => {
   return {
@@ -33,7 +32,7 @@ const SearchFile = await import('../src/parts/SearchFile/SearchFile.ts')
 const Logger = await import('../src/parts/Logger/Logger.ts')
 
 class NodeError extends Error {
-  code: any
+  code: unknown
   constructor(code: string, message = code) {
     super(code + ':' + message)
     this.code = code
@@ -41,9 +40,9 @@ class NodeError extends Error {
 }
 
 test('searchFile', async () => {
-  // @ts-ignore
-  exec.mockImplementation(() => {
+  exec.mockImplementation(async () => {
     return {
+      stderr: '',
       stdout: `fileA
 fileB
 nested/fileC`,
@@ -60,7 +59,7 @@ nested/fileC`,
 })
 
 test('searchFile returns no results when the conditional hash matches', async () => {
-  exec.mockImplementation(() => ({ stdout: 'fileA\nfileB' }) as never)
+  exec.mockResolvedValue({ stderr: '', stdout: 'fileA\nfileB' })
   const options = {
     ifNonMatch: null,
     ripGrepArgs: ['--files', '--hidden'],
@@ -89,7 +88,7 @@ test('searchFile returns no results when the conditional hash matches', async ()
 })
 
 test('searchFile returns changed results when the conditional hash differs', async () => {
-  exec.mockImplementation(() => ({ stdout: 'fileA\nfileC' }) as never)
+  exec.mockResolvedValue({ stderr: '', stdout: 'fileA\nfileC' })
   await expect(SearchFile.searchFile({ ifNonMatch: '0'.repeat(64), searchPath: '/workspace' })).resolves.toMatchObject({
     matchesCache: false,
     results: 'fileA\nfileC',
@@ -109,7 +108,6 @@ test('searchFile - error - ripgrep could not be found', async () => {
 })
 
 test('searchFile - error', async () => {
-  // @ts-ignore
   exec.mockImplementation(() => {
     throw new TypeError('x is not a function')
   })

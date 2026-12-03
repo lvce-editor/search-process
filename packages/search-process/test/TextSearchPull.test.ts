@@ -22,8 +22,8 @@ jest.unstable_mockModule('../src/parts/CollectTextSearchStdoutPull/CollectTextSe
     collectStdoutPull: jest.fn(
       async (
         _id: string,
-        _stdout: any,
-        _kill: any,
+        _stdout: unknown,
+        _kill: unknown,
         _maxSearchResults: number,
         _charsBefore: number,
         _charsAfter: number,
@@ -63,16 +63,18 @@ test('textSearchPull - sends pull results found for concurrent searches', async 
     send: jest.fn(),
   }
 
-  // @ts-ignore
   const search1Promise = TextSearchPull.textSearchPull(rpc1, {
-    resultsFoundMethod: 'TextSearch.handlePullResultsFound',
+    charsAfter: 50,
+    charsBefore: 26,
+    id: 'search-1',
     searchId: 'search-1',
     uid: 1,
   })
 
-  // @ts-ignore
   const search2Promise = TextSearchPull.textSearchPull(rpc2, {
-    resultsFoundMethod: 'TextSearch.handlePullResultsFound',
+    charsAfter: 50,
+    charsBefore: 26,
+    id: 'search-2',
     searchId: 'search-2',
     uid: 2,
   })
@@ -80,15 +82,7 @@ test('textSearchPull - sends pull results found for concurrent searches', async 
   await Promise.all([search1Promise, search2Promise])
 
   expect(rpc1.send).toHaveBeenCalledTimes(1)
-  expect(rpc1.send).toHaveBeenCalledWith({
-    jsonrpc: '2.0',
-    method: 'TextSearch.handlePullResultsFound',
-    params: [1, 'search-1'],
-  })
+  expect(rpc1.send).toHaveBeenCalledWith('TextSearch.handlePullResultsFound', 1, 'search-1')
   expect(rpc2.send).toHaveBeenCalledTimes(1)
-  expect(rpc2.send).toHaveBeenCalledWith({
-    jsonrpc: '2.0',
-    method: 'TextSearch.handlePullResultsFound',
-    params: [2, 'search-2'],
-  })
+  expect(rpc2.send).toHaveBeenCalledWith('TextSearch.handlePullResultsFound', 2, 'search-2')
 })

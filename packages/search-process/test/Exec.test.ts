@@ -20,15 +20,15 @@ test('exec - should execute command and return stdout and stderr', async () => {
 
 test('exec - should throw if command is not a string', async () => {
   const { exec } = await import('../src/parts/Exec/Exec.ts')
-  await expect(exec(123 as any, [], {})).rejects.toThrow()
+  await expect(exec(123 as unknown as string, [], {})).rejects.toThrow()
 })
 
 test('exec - should throw if args is not an array', async () => {
   const { exec } = await import('../src/parts/Exec/Exec.ts')
-  await expect(exec('echo', 'not-an-array' as any, {})).rejects.toThrow()
+  await expect(exec('echo', 'not-an-array' as unknown as readonly string[], {})).rejects.toThrow()
 })
 
 test('exec - should throw if options is not an object', async () => {
   const { exec } = await import('../src/parts/Exec/Exec.ts')
-  await expect(exec('echo', [], 'not-an-object' as any)).rejects.toThrow()
+  await expect(exec('echo', [], 'not-an-object' as unknown as Readonly<{ cwd?: string }>)).rejects.toThrow()
 })

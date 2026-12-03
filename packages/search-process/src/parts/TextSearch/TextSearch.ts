@@ -1,3 +1,4 @@
+import type { StdoutResult } from '../StdoutResult/StdoutResult.ts'
 import * as CollectTextSearchStdout from '../CollectTextSearchStdout/CollectTextSearchStdout.ts'
 import { ensurePath } from '../EnsurePath/EnsurePath.ts'
 import * as IsEnoentError from '../IsEnoentError/IsEnoentError.ts'
@@ -26,7 +27,7 @@ export const search = async ({
   readonly searchDir?: string
   readonly maxSearchResults?: number
   readonly ripGrepArgs?: readonly string[]
-} = {}): Promise<any> => {
+} = {}): Promise<StdoutResult> => {
   const charsBefore = 26
   const charsAfter = 50 // TODO pass these also in as parameters
   const cwd = ensurePath(searchDir)

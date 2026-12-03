@@ -26,10 +26,9 @@ test('toTextSearchResult - match with bytes', () => {
     },
     type: 'match',
   }
-  const remaining = ''
   const charsBefore = 20
   const charsAfter = 50
-  expect(ToTextSearchResult.toTextSearchResult(parsedLine, remaining, charsBefore, charsAfter)).toEqual([
+  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toEqual([
     {
       end: 8,
       endColumnIndex: 8,
@@ -66,10 +65,9 @@ test('toTextSearchResult - match with text', () => {
     },
     type: 'match',
   }
-  const remaining = ''
   const charsBefore = 21
   const charsAfter = 50
-  expect(ToTextSearchResult.toTextSearchResult(parsedLine, remaining, charsBefore, charsAfter)).toEqual([
+  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toEqual([
     {
       end: 27,
       endColumnIndex: 31,
@@ -104,10 +102,9 @@ test('toTextSearchResult - match without text or bytes', () => {
     },
     type: 'match',
   }
-  const remaining = ''
   const charsBefore = 20
   const charsAfter = 50
-  expect(() => ToTextSearchResult.toTextSearchResult(parsedLine, remaining, charsBefore, charsAfter)).toThrow(
+  expect(() => ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toThrow(
     new Error('unable to parse line data'),
   )
 })
@@ -125,10 +122,9 @@ test('toTextSearchResult - match in the middle', () => {
     },
     type: 'match',
   }
-  const remaining = ''
   const charsBefore = 29
   const charsAfter = 50
-  expect(ToTextSearchResult.toTextSearchResult(parsedLine, remaining, charsBefore, charsAfter)).toEqual([
+  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toEqual([
     {
       end: 34,
       endColumnIndex: 33,
@@ -155,10 +151,9 @@ test('toTextSearchResult - match at the end', () => {
     },
     type: 'match',
   }
-  const remaining = ''
   const charsBefore = 26
   const charsAfter = 50
-  expect(ToTextSearchResult.toTextSearchResult(parsedLine, remaining, charsBefore, charsAfter)).toEqual([
+  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toEqual([
     {
       end: 31,
       endColumnIndex: 313,
@@ -184,10 +179,9 @@ test('toTextSearchResult - left cut uses a nearby natural seam and ellipsis', ()
     },
     type: 'match',
   }
-  const remaining = ''
   const charsBefore = 26
   const charsAfter = 50
-  expect(ToTextSearchResult.toTextSearchResult(parsedLine, remaining, charsBefore, charsAfter)).toEqual([
+  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toEqual([
     {
       end: 35,
       endColumnIndex: 53,
@@ -212,10 +206,9 @@ test('toTextSearchResult - short match', () => {
     },
     type: 'match',
   }
-  const remaining = ''
   const charsBefore = 26
   const charsAfter = 50
-  expect(ToTextSearchResult.toTextSearchResult(parsedLine, remaining, charsBefore, charsAfter)).toEqual([
+  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toEqual([
     {
       end: 4,
       endColumnIndex: 4,

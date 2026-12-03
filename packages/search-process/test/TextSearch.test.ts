@@ -30,35 +30,32 @@ const RipGrep = await import('../src/parts/RipGrep/RipGrep.ts')
 const ToTextSearchResult = await import('../src/parts/ToTextSearchResult/ToTextSearchResult.ts')
 
 test('search - no results', async () => {
-  // @ts-ignore
-  RipGrep.spawn.mockImplementation(() => {
+  jest.mocked(RipGrep.spawn).mockImplementation(() => {
     const emitter = new EventEmitter()
     const stdout = new Readable({
       read(): void {},
     })
     const childProcess = {
       kill(): void {},
-      off(event: string, listener: any): void {
+      off(event: string, listener: (value: unknown) => void): void {
         emitter.off(event, listener)
       },
-      on(event: string, listener: any): void {
+      on(event: string, listener: (value: unknown) => void): void {
         emitter.on(event, listener)
       },
-      once(event: string, listener: any): void {
+      once(event: string, listener: (value: unknown) => void): void {
         emitter.once(event, listener)
       },
-      stderr: {},
+      stderr: new Readable({ read(): void {} }),
       stdout,
     }
     setTimeout(() => {
-      stdout.emit('end')
-      stdout.emit('close')
+      stdout.push(null)
       emitter.emit('close')
     }, 0)
     return childProcess
   })
-  // @ts-ignore
-  expect(await TextSearch.search('/test', 'document')).toEqual({
+  expect(await TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).toEqual({
     limitHit: false,
     results: [],
     stats: expect.any(Object),
@@ -66,8 +63,7 @@ test('search - no results', async () => {
 })
 
 test('search - one result', async () => {
-  // @ts-ignore
-  ToTextSearchResult.toTextSearchResult.mockImplementation(() => {
+  jest.mocked(ToTextSearchResult.toTextSearchResult).mockImplementation(() => {
     return [
       {
         end: 23,
@@ -77,24 +73,24 @@ test('search - one result', async () => {
         type: 2,
       },
     ]
-  }) // @ts-ignore
-  RipGrep.spawn.mockImplementation(() => {
+  })
+  jest.mocked(RipGrep.spawn).mockImplementation(() => {
     const emitter = new EventEmitter()
     const stdout = new Readable({
       read(): void {},
     })
     const childProcess = {
       kill(): void {},
-      off(event: string, listener: any): void {
+      off(event: string, listener: (value: unknown) => void): void {
         emitter.off(event, listener)
       },
-      on(event: string, listener: any): void {
+      on(event: string, listener: (value: unknown) => void): void {
         emitter.on(event, listener)
       },
-      once(event: string, listener: any): void {
+      once(event: string, listener: (value: unknown) => void): void {
         emitter.once(event, listener)
       },
-      stderr: {},
+      stderr: new Readable({ read(): void {} }),
       stdout,
     }
     setTimeout(() => {
@@ -104,15 +100,13 @@ test('search - one result', async () => {
 `,
       )
       setTimeout(() => {
-        stdout.emit('end')
-        stdout.emit('close')
+        stdout.push(null)
         emitter.emit('close')
       }, 0)
     }, 0)
     return childProcess
   })
-  // @ts-ignore
-  expect(await TextSearch.search('/test', 'document')).toEqual({
+  expect(await TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).toEqual({
     limitHit: false,
     results: [
       {
@@ -156,15 +150,13 @@ test('search - one result', async () => {
       },
       type: 'match',
     },
-    20_000,
     26,
     50,
   )
 })
 
 test('search - one result split across multiple chunks', async () => {
-  // @ts-ignore
-  ToTextSearchResult.toTextSearchResult.mockImplementation(() => {
+  jest.mocked(ToTextSearchResult.toTextSearchResult).mockImplementation(() => {
     return [
       {
         end: 23,
@@ -175,24 +167,23 @@ test('search - one result split across multiple chunks', async () => {
       },
     ]
   })
-  // @ts-ignore
-  RipGrep.spawn.mockImplementation(() => {
+  jest.mocked(RipGrep.spawn).mockImplementation(() => {
     const emitter = new EventEmitter()
     const stdout = new Readable({
       read(): void {},
     })
     const childProcess = {
       kill(): void {},
-      off(event: string, listener: any): void {
+      off(event: string, listener: (value: unknown) => void): void {
         emitter.off(event, listener)
       },
-      on(event: string, listener: any): void {
+      on(event: string, listener: (value: unknown) => void): void {
         emitter.on(event, listener)
       },
-      once(event: string, listener: any): void {
+      once(event: string, listener: (value: unknown) => void): void {
         emitter.once(event, listener)
       },
-      stderr: {},
+      stderr: new Readable({ read(): void {} }),
       stdout,
     }
     setTimeout(() => {
@@ -204,14 +195,12 @@ test('search - one result split across multiple chunks', async () => {
         `./index.html"},"lines":{"text":"<!DOCTYPE html>\\n"},"line_number":1,"absolute_offset":0,"submatches":[{"match":{"text":"DOC"},"start":2,"end":5}]}}
 `,
       )
-      stdout.emit('end')
-      stdout.emit('close')
+      stdout.push(null)
       emitter.emit('close')
     }, 0)
     return childProcess
   })
-  // @ts-ignore
-  expect(await TextSearch.search('/test', 'document')).toEqual({
+  expect(await TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).toEqual({
     limitHit: false,
     results: [
       {
@@ -255,35 +244,32 @@ test('search - one result split across multiple chunks', async () => {
       },
       type: 'match',
     },
-    20_000,
     26,
     50,
   )
 })
 
 test('search - includes context without counting it as a match', async () => {
-  // @ts-ignore
-  ToTextSearchResult.toTextSearchResult.mockImplementation(() => {
+  jest.mocked(ToTextSearchResult.toTextSearchResult).mockImplementation(() => {
     return [{ end: 6, lineNumber: 5, start: 0, text: 'needle appears\n', type: 2 }]
   })
-  // @ts-ignore
-  RipGrep.spawn.mockImplementation(() => {
+  jest.mocked(RipGrep.spawn).mockImplementation(() => {
     const emitter = new EventEmitter()
     const stdout = new Readable({
       read(): void {},
     })
     const childProcess = {
       kill(): void {},
-      off(event: string, listener: any): void {
+      off(event: string, listener: (value: unknown) => void): void {
         emitter.off(event, listener)
       },
-      on(event: string, listener: any): void {
+      on(event: string, listener: (value: unknown) => void): void {
         emitter.on(event, listener)
       },
-      once(event: string, listener: any): void {
+      once(event: string, listener: (value: unknown) => void): void {
         emitter.once(event, listener)
       },
-      stderr: {},
+      stderr: new Readable({ read(): void {} }),
       stdout,
     }
     setTimeout(() => {
@@ -293,15 +279,13 @@ test('search - includes context without counting it as a match', async () => {
 {"type":"match","data":{"path":{"text":"./README.md"},"lines":{"text":"needle appears\\n"},"line_number":5,"submatches":[{"start":0,"end":6}]}}
 `,
       )
-      stdout.emit('end')
-      stdout.emit('close')
+      stdout.push(null)
       emitter.emit('close')
     }, 0)
     return childProcess
   })
 
-  // @ts-ignore
-  expect(await TextSearch.search('/test', 'needle')).toEqual({
+  expect(await TextSearch.search({ ripGrepArgs: ['needle'], searchDir: '/test' })).toEqual({
     limitHit: false,
     results: [
       { end: 0, lineNumber: 0, start: 0, text: 'README.md', type: 1 },
@@ -313,28 +297,26 @@ test('search - includes context without counting it as a match', async () => {
 })
 
 test('search - error with parsing line', async () => {
-  // @ts-ignore
-  ToTextSearchResult.toTextSearchResult.mockImplementation(() => {
+  jest.mocked(ToTextSearchResult.toTextSearchResult).mockImplementation(() => {
     throw new TypeError(`Cannot read properties of undefined (reading length)`)
   })
-  // @ts-ignore
-  RipGrep.spawn.mockImplementation(() => {
+  jest.mocked(RipGrep.spawn).mockImplementation(() => {
     const emitter = new EventEmitter()
     const stdout = new Readable({
       read(): void {},
     })
     const childProcess = {
       kill(): void {},
-      off(event: string, listener: any): void {
+      off(event: string, listener: (value: unknown) => void): void {
         emitter.off(event, listener)
       },
-      on(event: string, listener: any): void {
+      on(event: string, listener: (value: unknown) => void): void {
         emitter.on(event, listener)
       },
-      once(event: string, listener: any): void {
+      once(event: string, listener: (value: unknown) => void): void {
         emitter.once(event, listener)
       },
-      stderr: {},
+      stderr: new Readable({ read(): void {} }),
       stdout,
     }
     setTimeout(() => {
@@ -343,51 +325,45 @@ test('search - error with parsing line', async () => {
 {"type":"match","data":{"path":{"text":"./index.html"},"lines":{"text":"<!DOCTYPE html>\\n"},"line_number":1,"absolute_offset":0,"submatches":[{"match":{"text":"DOC"},"start":2,"end":5}]}}
 `,
       )
+      stdout.push(null)
       emitter.emit('close')
     }, 0)
     return childProcess
   })
-  // @ts-ignore
-  await expect(TextSearch.search('/test', 'document')).rejects.toThrow(
+  await expect(TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).rejects.toThrow(
     new TypeError('Cannot read properties of undefined (reading length)'),
   )
 })
 
 test('search - error ripgrep not found', async () => {
-  // @ts-ignore
-  ToTextSearchResult.toTextSearchResult.mockImplementation(() => {})
-  // @ts-ignore
-  RipGrep.spawn.mockImplementation(() => {
+  jest.mocked(ToTextSearchResult.toTextSearchResult).mockReturnValue([])
+  jest.mocked(RipGrep.spawn).mockImplementation(() => {
     const emitter = new EventEmitter()
     const stdout = new Readable({
       read(): void {},
     })
     const childProcess = {
       kill(): void {},
-      off(event: string, listener: any): void {
+      off(event: string, listener: (value: unknown) => void): void {
         emitter.off(event, listener)
       },
-      on(event: string, listener: any): void {
+      on(event: string, listener: (value: unknown) => void): void {
         emitter.on(event, listener)
       },
-      once(event: string, listener: any): void {
+      once(event: string, listener: (value: unknown) => void): void {
         emitter.once(event, listener)
       },
-      stderr: {},
+      stderr: new Readable({ read(): void {} }),
       stdout,
     }
     setTimeout(() => {
-      const error = new Error(`spawn /test/bin/rg ENOENT`)
-      // @ts-ignore
-      error.code = 'ENOENT'
+      const error = Object.assign(new Error(`spawn /test/bin/rg ENOENT`), { code: 'ENOENT' })
       emitter.emit('error', error)
-      stdout.emit('end')
-      stdout.emit('close')
+      stdout.push(null)
     }, 0)
     return childProcess
   })
-  // @ts-ignore
-  await expect(TextSearch.search('/test', 'document')).rejects.toThrow(
+  await expect(TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).rejects.toThrow(
     new TypeError('ripgrep path not found: Error: spawn /test/bin/rg ENOENT'),
   )
 })

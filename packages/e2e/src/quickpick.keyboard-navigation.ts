@@ -1,7 +1,8 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.quick-pick-keyboard-navigation'
+export const name = 'quickpick.keyboard-navigation'
 
+// The ten-item navigation fixture requires the full editor Quick Pick integration.
 export const skip = 1
 
 export const test: Test = async ({ expect, FileSystem, Locator, QuickPick, Workspace }) => {
