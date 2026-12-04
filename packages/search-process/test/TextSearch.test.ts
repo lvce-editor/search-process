@@ -49,10 +49,10 @@ test('search - no results', async () => {
       stderr: new Readable({ read(): void {} }),
       stdout,
     }
-    setTimeout(() => {
+    setImmediate(() => {
       stdout.push(null)
       emitter.emit('close')
-    }, 0)
+    })
     return childProcess
   })
   expect(await TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).toEqual({
@@ -93,17 +93,17 @@ test('search - one result', async () => {
       stderr: new Readable({ read(): void {} }),
       stdout,
     }
-    setTimeout(() => {
+    setImmediate(() => {
       stdout.push(
         `{"type":"begin","data":{"path":{"text":"./index.html"}}}
 {"type":"match","data":{"path":{"text":"./index.html"},"lines":{"text":"<!DOCTYPE html>\\n"},"line_number":1,"absolute_offset":0,"submatches":[{"match":{"text":"DOC"},"start":2,"end":5}]}}
 `,
       )
-      setTimeout(() => {
+      setImmediate(() => {
         stdout.push(null)
         emitter.emit('close')
-      }, 0)
-    }, 0)
+      })
+    })
     return childProcess
   })
   expect(await TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).toEqual({
@@ -186,7 +186,7 @@ test('search - one result split across multiple chunks', async () => {
       stderr: new Readable({ read(): void {} }),
       stdout,
     }
-    setTimeout(() => {
+    setImmediate(() => {
       stdout.push(
         `{"type":"begin","data":{"path":{"text":"./index.html"}}}
 {"type":"match","data":{"path":{"text":"`,
@@ -197,7 +197,7 @@ test('search - one result split across multiple chunks', async () => {
       )
       stdout.push(null)
       emitter.emit('close')
-    }, 0)
+    })
     return childProcess
   })
   expect(await TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).toEqual({
@@ -272,7 +272,7 @@ test('search - includes context without counting it as a match', async () => {
       stderr: new Readable({ read(): void {} }),
       stdout,
     }
-    setTimeout(() => {
+    setImmediate(() => {
       stdout.push(
         `{"type":"begin","data":{"path":{"text":"./README.md"}}}
 {"type":"context","data":{"path":{"text":"./README.md"},"lines":{"text":"context before\\n"},"line_number":4,"submatches":[]}}
@@ -281,7 +281,7 @@ test('search - includes context without counting it as a match', async () => {
       )
       stdout.push(null)
       emitter.emit('close')
-    }, 0)
+    })
     return childProcess
   })
 
@@ -319,7 +319,7 @@ test('search - error with parsing line', async () => {
       stderr: new Readable({ read(): void {} }),
       stdout,
     }
-    setTimeout(() => {
+    setImmediate(() => {
       stdout.push(
         `{"type":"begin","data":{"path":{"text":"./index.html"}}}
 {"type":"match","data":{"path":{"text":"./index.html"},"lines":{"text":"<!DOCTYPE html>\\n"},"line_number":1,"absolute_offset":0,"submatches":[{"match":{"text":"DOC"},"start":2,"end":5}]}}
@@ -327,7 +327,7 @@ test('search - error with parsing line', async () => {
       )
       stdout.push(null)
       emitter.emit('close')
-    }, 0)
+    })
     return childProcess
   })
   await expect(TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).rejects.toThrow(
@@ -356,11 +356,11 @@ test('search - error ripgrep not found', async () => {
       stderr: new Readable({ read(): void {} }),
       stdout,
     }
-    setTimeout(() => {
+    setImmediate(() => {
       const error = Object.assign(new Error(`spawn /test/bin/rg ENOENT`), { code: 'ENOENT' })
       emitter.emit('error', error)
       stdout.push(null)
-    }, 0)
+    })
     return childProcess
   })
   await expect(TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).rejects.toThrow(
