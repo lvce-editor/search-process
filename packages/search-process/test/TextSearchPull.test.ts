@@ -1,4 +1,5 @@
 import { beforeEach, expect, jest, test } from '@jest/globals'
+import { setImmediate } from 'node:timers/promises'
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -29,9 +30,7 @@ jest.unstable_mockModule('../src/parts/CollectTextSearchStdoutPull/CollectTextSe
         _charsAfter: number,
         notifyResultsFound: () => void,
       ) => {
-        await new Promise((resolve) => {
-          setTimeout(resolve, 0)
-        })
+        await setImmediate()
         notifyResultsFound()
         return {
           limitHit: false,
