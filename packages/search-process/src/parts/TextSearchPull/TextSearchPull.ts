@@ -12,16 +12,7 @@ import * as WaitForProcessToExit from '../WaitForProcessToExit/WaitForProcessToE
 
 export const textSearchPull = async (
   rpc: Pick<Rpc, 'send'>,
-  {
-    charsAfter,
-    charsBefore,
-    id,
-    maxSearchResults = 20_000,
-    ripGrepArgs = [],
-    searchDir = '',
-    searchId,
-    uid,
-  }: TextSearchPullOptions,
+  { charsAfter, charsBefore, id, maxSearchResults = 20_000, ripGrepArgs = [], searchDir = '', searchId, uid }: TextSearchPullOptions,
 ): Promise<IncremetalStdoutResult> => {
   const childProcess = RipGrep.spawn(ripGrepArgs, {
     cwd: ensurePath(searchDir),
