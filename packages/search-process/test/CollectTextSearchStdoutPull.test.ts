@@ -23,7 +23,7 @@ test('collectStdoutPull - getNewItems drains buffered results', async () => {
 
   expect(result.limitHit).toBe(false)
 
-  const firstItems = search?.getNewItems() || []
+  const firstItems = search.getNewItems()
   expect(firstItems).toEqual([
     { end: 0, lineNumber: 0, start: 0, text: 'a.ts', type: 1 },
     { end: 0, lineNumber: 4, start: 0, text: 'before\n', type: 3 },
@@ -31,7 +31,7 @@ test('collectStdoutPull - getNewItems drains buffered results', async () => {
   ])
   expect(notifyResultsFound).toHaveBeenCalledTimes(1)
 
-  const secondItems = search?.getNewItems() || []
+  const secondItems = search.getNewItems()
   expect(secondItems).toHaveLength(0)
 
   PullSearchState.remove(searchId)

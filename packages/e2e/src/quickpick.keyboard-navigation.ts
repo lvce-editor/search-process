@@ -45,8 +45,13 @@ export const test: Test = async ({ expect, FileSystem, Locator, QuickPick, Works
 
   // act
   await QuickPick.focusNext()
+
+  // assert
   await expect(tenthQuickPickItem).toHaveId('QuickPickItemActive')
 
   // act
   await QuickPick.setValue('')
+
+  // assert
+  await expect(quickPick).toBeVisible()
 }

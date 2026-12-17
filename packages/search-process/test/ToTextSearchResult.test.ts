@@ -104,9 +104,7 @@ test('toTextSearchResult - match without text or bytes', () => {
   }
   const charsBefore = 20
   const charsAfter = 50
-  expect(() => ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toThrow(
-    new Error('unable to parse line data'),
-  )
+  expect(() => ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toThrow(new Error('unable to parse line data'))
 })
 
 test('toTextSearchResult - match in the middle', () => {

@@ -1,10 +1,7 @@
 import type { BaseChildProcess } from '../BaseChildProcess/BaseChildProcess.ts'
 import type { ExitEvent } from '../ExitEvent/ExitEvent.ts'
 
-export const getFirstEvent = (
-  eventEmitter: Pick<BaseChildProcess, 'on' | 'off'>,
-  eventMap: Readonly<Record<string, number>>,
-): Promise<ExitEvent> => {
+export const getFirstEvent = (eventEmitter: Pick<BaseChildProcess, 'on' | 'off'>, eventMap: Readonly<Record<string, number>>): Promise<ExitEvent> => {
   const { promise, resolve } = Promise.withResolvers<ExitEvent>()
   const listenerMap: Record<string, (event: unknown) => void> = Object.create(null)
   const cleanup = (value: ExitEvent): void => {

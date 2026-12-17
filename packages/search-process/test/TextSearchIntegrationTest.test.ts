@@ -31,18 +31,7 @@ test(
 `,
     )
     const options = {
-      ripGrepArgs: [
-        '--smart-case',
-        '--stats',
-        '--json',
-        '--threads',
-        '1',
-        '--ignore-case',
-        '--fixed-strings',
-        '--',
-        'Document',
-        '.',
-      ],
+      ripGrepArgs: ['--smart-case', '--stats', '--json', '--threads', '1', '--ignore-case', '--fixed-strings', '--', 'Document', '.'],
       searchDir: tmpDir,
     }
     expect(await TextSearch.search(options)).toEqual({

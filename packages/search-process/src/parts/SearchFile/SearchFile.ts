@@ -37,13 +37,7 @@ export const searchFile = async ({
     if (ifNonMatch === undefined) {
       return results
     }
-    const hash = createHash('sha256')
-      .update(searchPath)
-      .update('\0')
-      .update(JSON.stringify(ripGrepArgs))
-      .update('\0')
-      .update(results)
-      .digest('hex')
+    const hash = createHash('sha256').update(searchPath).update('\0').update(JSON.stringify(ripGrepArgs)).update('\0').update(results).digest('hex')
     return {
       hash,
       matchesCache: hash === ifNonMatch,

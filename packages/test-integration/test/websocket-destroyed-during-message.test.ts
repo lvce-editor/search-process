@@ -1,14 +1,7 @@
 import { test } from '@jest/globals'
 import getPort from 'get-port'
 import { createServer } from 'node:http'
-import {
-  createWebSocket,
-  getHandleMessage,
-  setup,
-  startServer,
-  waitForWebSocketRequest,
-  waitForWebSocketToBeOpen,
-} from '../src/setup.ts'
+import { createWebSocket, getHandleMessage, setup, startServer, waitForWebSocketRequest, waitForWebSocketToBeOpen } from '../src/setup.ts'
 
 test('search process handles websocket connection and search commands', async () => {
   const { rpc, addDisposable, testDir, setFiles } = await setup()
