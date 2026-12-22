@@ -66,7 +66,7 @@ test('searchFile returns no results when the conditional hash matches', async ()
     searchPath: '/workspace',
   }
   const result = await SearchFile.searchFile(options)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     hash: createHash('sha256')
       .update('/workspace')
       .update('\0')
@@ -80,7 +80,7 @@ test('searchFile returns no results when the conditional hash matches', async ()
   if (typeof result === 'string') {
     throw new TypeError('Expected a conditional search result')
   }
-  await expect(SearchFile.searchFile({ ...options, ifNonMatch: result.hash })).resolves.toEqual({
+  await expect(SearchFile.searchFile({ ...options, ifNonMatch: result.hash })).resolves.toStrictEqual({
     hash: result.hash,
     matchesCache: true,
     results: '',

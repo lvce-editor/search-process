@@ -24,7 +24,7 @@ test('collectStdoutPull - getNewItems drains buffered results', async () => {
   expect(result.limitHit).toBe(false)
 
   const firstItems = search.getNewItems()
-  expect(firstItems).toEqual([
+  expect(firstItems).toStrictEqual([
     { end: 0, lineNumber: 0, start: 0, text: 'a.ts', type: 1 },
     { end: 0, lineNumber: 4, start: 0, text: 'before\n', type: 3 },
     { end: 0, lineNumber: 0, start: 0, text: 'b.ts', type: 1 },

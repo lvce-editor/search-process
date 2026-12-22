@@ -34,7 +34,7 @@ test(
       ripGrepArgs: ['--smart-case', '--stats', '--json', '--threads', '1', '--ignore-case', '--fixed-strings', '--', 'Document', '.'],
       searchDir: tmpDir,
     }
-    expect(await TextSearch.search(options)).toEqual({
+    expect(await TextSearch.search(options)).toStrictEqual({
       limitHit: false,
       results: [
         {

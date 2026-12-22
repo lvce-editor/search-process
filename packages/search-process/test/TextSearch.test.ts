@@ -55,7 +55,7 @@ test('search - no results', async () => {
     })
     return childProcess
   })
-  expect(await TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).toEqual({
+  expect(await TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).toStrictEqual({
     limitHit: false,
     results: [],
     stats: expect.any(Object),
@@ -106,7 +106,7 @@ test('search - one result', async () => {
     })
     return childProcess
   })
-  expect(await TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).toEqual({
+  expect(await TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).toStrictEqual({
     limitHit: false,
     results: [
       {
@@ -200,7 +200,7 @@ test('search - one result split across multiple chunks', async () => {
     })
     return childProcess
   })
-  expect(await TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).toEqual({
+  expect(await TextSearch.search({ ripGrepArgs: ['document'], searchDir: '/test' })).toStrictEqual({
     limitHit: false,
     results: [
       {
@@ -285,7 +285,7 @@ test('search - includes context without counting it as a match', async () => {
     return childProcess
   })
 
-  expect(await TextSearch.search({ ripGrepArgs: ['needle'], searchDir: '/test' })).toEqual({
+  expect(await TextSearch.search({ ripGrepArgs: ['needle'], searchDir: '/test' })).toStrictEqual({
     limitHit: false,
     results: [
       { end: 0, lineNumber: 0, start: 0, text: 'README.md', type: 1 },

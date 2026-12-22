@@ -28,7 +28,7 @@ test('toTextSearchResult - match with bytes', () => {
   }
   const charsBefore = 20
   const charsAfter = 50
-  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toEqual([
+  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toStrictEqual([
     {
       end: 8,
       endColumnIndex: 8,
@@ -67,7 +67,7 @@ test('toTextSearchResult - match with text', () => {
   }
   const charsBefore = 21
   const charsAfter = 50
-  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toEqual([
+  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toStrictEqual([
     {
       end: 27,
       endColumnIndex: 31,
@@ -122,7 +122,7 @@ test('toTextSearchResult - match in the middle', () => {
   }
   const charsBefore = 29
   const charsAfter = 50
-  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toEqual([
+  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toStrictEqual([
     {
       end: 34,
       endColumnIndex: 33,
@@ -151,7 +151,7 @@ test('toTextSearchResult - match at the end', () => {
   }
   const charsBefore = 26
   const charsAfter = 50
-  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toEqual([
+  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toStrictEqual([
     {
       end: 31,
       endColumnIndex: 313,
@@ -179,7 +179,7 @@ test('toTextSearchResult - left cut uses a nearby natural seam and ellipsis', ()
   }
   const charsBefore = 26
   const charsAfter = 50
-  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toEqual([
+  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toStrictEqual([
     {
       end: 35,
       endColumnIndex: 53,
@@ -206,7 +206,7 @@ test('toTextSearchResult - short match', () => {
   }
   const charsBefore = 26
   const charsAfter = 50
-  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toEqual([
+  expect(ToTextSearchResult.toTextSearchResult(parsedLine, charsBefore, charsAfter)).toStrictEqual([
     {
       end: 4,
       endColumnIndex: 4,

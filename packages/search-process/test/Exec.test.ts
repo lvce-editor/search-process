@@ -14,7 +14,7 @@ const { execa } = await import('execa')
 test('exec - should execute command and return stdout and stderr', async () => {
   const { exec } = await import('../src/parts/Exec/Exec.ts')
   const result = await exec('echo', ['hello'], {})
-  expect(result).toEqual(mockResult)
+  expect(result).toStrictEqual(mockResult)
   expect(execa).toHaveBeenCalledWith('echo', ['hello'], {})
 })
 

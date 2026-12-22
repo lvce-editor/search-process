@@ -25,7 +25,7 @@ test('execRipGrep - success', async () => {
     }
   })
   const result = await ExecRipGrep.execRipGrep(['-i', 'test'], { cwd: '/test' })
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     stderr: '',
     stdout: 'test output',
   })
