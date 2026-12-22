@@ -16,7 +16,7 @@ test('toTextSearchContext - converts a ripgrep context record', () => {
       },
       type: 'context',
     }),
-  ).toEqual({
+  ).toStrictEqual({
     end: 0,
     lineNumber: 4,
     start: 0,
